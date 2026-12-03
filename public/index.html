@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Портфолио проектов студента</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к проектам</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-brand">
+        <h1 class="site-title">Портфолио проектов студента</h1>
+        <p class="site-subtitle">
+          Коллекция учебных, пет- и командных разработок с поиском, фильтрацией по стеку и управлением записями.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <div class="portfolio-stats" aria-live="polite">
+          <span class="stat-value" id="total-projects-count">0</span>
+          <span class="stat-label">проектов в базе</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="add-project-btn">
+          <span aria-hidden="true">+</span>
+          <span>Добавить проект</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <section class="controls-panel" aria-labelledby="controls-heading">
+      <h2 id="controls-heading" class="visually-hidden">Поиск, сортировка и фильтрация проектов</h2>
+
+      <div class="toolbar-row">
+        <div class="search-field">
+          <label for="search-input" class="field-label">Поиск по названию</label>
+          <div class="search-input-wrap">
+            <input
+              type="search"
+              id="search-input"
+              class="input-control search-input"
+              placeholder="Например: трекер, визуализатор, чат..."
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="clear-search-btn"
+              class="icon-btn clear-search-btn"
+              aria-label="Очистить поле поиска"
+              hidden
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div class="sort-field">
+          <label for="sort-select" class="field-label">Сортировка по дате</label>
+          <select id="sort-select" class="input-control select-control">
+            <option value="desc">Сначала новые</option>
+            <option value="asc">Сначала старые</option>
+          </select>
+        </div>
+
+        <div class="view-field">
+          <span class="field-label" id="view-toggle-label">Вид отображения</span>
+          <div class="view-toggle" role="group" aria-labelledby="view-toggle-label">
+            <button
+              type="button"
+              id="view-grid-btn"
+              class="view-toggle-btn"
+              data-view="grid"
+              aria-pressed="true"
+              aria-label="Отображение сеткой"
+            >
+              Сетка
+            </button>
+            <button
+              type="button"
+              id="view-list-btn"
+              class="view-toggle-btn"
+              data-view="list"
+              aria-pressed="false"
+              aria-label="Отображение списком"
+            >
+              Список
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tag-filter-nav" aria-label="Фильтрация по стеку технологий">
+        <span class="tag-filter-title">Технологии:</span>
+        <div id="tag-filter-list" class="tag-filter-list"></div>
+      </nav>
+    </section>
+
+    <section class="projects-section" aria-labelledby="projects-heading">
+      <div class="projects-header">
+        <h2 id="projects-heading" class="section-title">Проекты</h2>
+        <div class="results-meta">
+          <p id="results-summary" class="results-summary" aria-live="polite">Загрузка проектов...</p>
+          <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm" hidden>
+            Сбросить фильтры
+          </button>
+        </div>
+      </div>
+
+      <div id="loading-state" class="loading-state" role="status" aria-live="polite" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Загружаем проекты из базы данных...</span>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h3 id="empty-state-title" class="empty-state-title">Проекты не найдены</h3>
+        <p id="empty-state-description" class="empty-state-description">
+          Попробуйте изменить поисковый запрос или выбрать другой тег технологий.
+        </p>
+        <button type="button" id="empty-state-action-btn" class="btn btn-secondary">
+          Сбросить фильтры
+        </button>
+      </div>
+
+      <div id="projects-container" class="projects-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Учебный проект по дисциплине «Веб-технологии» · Вариант 17</p>
+      <p>Стек: HTML5, CSS3, Vanilla JS (ES Modules), Node.js, Express, SQLite</p>
+    </div>
+  </footer>
+
+  <div
+    id="project-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-modal-title"
+    hidden
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="project-modal-title" class="modal-title">Новый проект</h2>
+        <button
+          type="button"
+          id="project-modal-close-btn"
+          class="icon-btn modal-close-btn"
+          aria-label="Закрыть окно редактирования проекта"
+        >
+          ×
+        </button>
+      </div>
+
+      <form id="project-form" class="project-form" novalidate>
+        <div id="form-server-error" class="form-alert" role="alert" hidden></div>
+
+        <div class="form-group">
+          <label for="project-title-input" class="form-label">
+            Название проекта <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="project-title-input"
+            name="title"
+            class="input-control"
+            maxlength="120"
+            required
+            placeholder="Например: Трекер привычек студента"
+            aria-describedby="project-title-error"
+          >
+          <p id="project-title-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="project-description-input" class="form-label">Описание</label>
+          <textarea
+            id="project-description-input"
+            name="description"
+            class="input-control textarea-control"
+            rows="3"
+            maxlength="2000"
+            placeholder="Кратко опишите цель проекта, реализованный функционал и вашу роль..."
+            aria-describedby="project-description-error"
+          ></textarea>
+          <p id="project-description-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="project-tech-input" class="form-label">
+            Стек технологий <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="project-tech-input"
+            name="tech_stack"
+            class="input-control"
+            required
+            placeholder="HTML5, CSS3, JavaScript, Node.js, SQLite"
+            aria-describedby="project-tech-hint project-tech-error"
+          >
+          <p id="project-tech-hint" class="field-hint">
+            Перечислите технологии через запятую (они автоматически станут тегами для фильтрации).
+          </p>
+          <p id="project-tech-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-row-two">
+          <div class="form-group">
+            <label for="project-link-input" class="form-label">Ссылка на GitHub / демо</label>
+            <input
+              type="url"
+              id="project-link-input"
+              name="link"
+              class="input-control"
+              maxlength="500"
+              placeholder="https://github.com/username/repo"
+              aria-describedby="project-link-error"
+            >
+            <p id="project-link-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="project-date-input" class="form-label">
+              Дата проекта <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="date"
+              id="project-date-input"
+              name="date"
+              class="input-control"
+              required
+              aria-describedby="project-date-error"
+            >
+            <p id="project-date-error" class="field-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="project-cancel-btn" class="btn btn-secondary">Отмена</button>
+          <button type="submit" id="project-submit-btn" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div
+    id="delete-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title">Удалить проект?</h2>
+        <button
+          type="button"
+          id="delete-modal-close-btn"
+          class="icon-btn modal-close-btn"
+          aria-label="Закрыть окно подтверждения удаления"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="delete-modal-body">
+        <p class="delete-modal-text">
+          Вы уверены, что хотите удалить проект
+          «<strong id="delete-project-name"></strong>»?
+          Это действие нельзя отменить.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="delete-cancel-btn" class="btn btn-secondary">Отмена</button>
+        <button type="button" id="delete-confirm-btn" class="btn btn-danger">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

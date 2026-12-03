@@ -1,0 +1,23 @@
+{
+  "name": "student-portfolio-lab8",
+  "version": "1.0.0",
+  "description": "Веб-приложение «Портфолио проектов студента» (Лабораторная работа №8, Вариант 17)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "portfolio",
+    "express",
+    "sqlite",
+    "better-sqlite3",
+    "vanilla-js",
+    "crud"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.8.0",
+    "express": "^5.1.0"
+  }
+}
